@@ -24,7 +24,8 @@ div.gm4html5_div_class{margin:0;padding:0;width:100vw;height:100vh}
 <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
 <script>eruda.init();</script>
 <script>
-const GAME_PREFIX='heXsumPlayitnowatCoolmathGamescom.49762787-b5c7-4ea8-9ffc-ee4b00255642.';
+const UUID_PREFIX='heXsumPlayitnowatCoolmathGamescom.49762787-b5c7-4ea8-9ffc-ee4b00255642.';
+const DOT0_PREFIX='heXsumPlayitnowatCoolmathGamescom.0.';
 let restoreOpen=false,restoreConfirming=false,restoreLevel=1;
 document.addEventListener('keydown',function(e){
 if(e.key==='r'||e.key==='R'){
@@ -43,10 +44,22 @@ else if(e.key==='Escape'){if(restoreConfirming){restoreConfirming=false;document
 });
 function doRestore(){
 try{
-var saveText='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+restoreLevel+'\nLAST='+restoreLevel+'\nLAST_ROOM=-99\n';
-localStorage.setItem(GAME_PREFIX+'game.sav',btoa(saveText));
-var gstateText='[State]\nmove=0\npx=\npy=\nnum=\n';
-localStorage.setItem(GAME_PREFIX+'gstate.sav',btoa(gstateText));
+var b64=function(s){return btoa(String(s));};
+var b64v=function(s){return b64(s);};
+var crlf='\r\n';
+
+// UUID key: entire file base64-encoded, plain INI values
+var plainIni='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+restoreLevel+'\nLAST='+restoreLevel+'\nLAST_ROOM=-99\n';
+localStorage.setItem(UUID_PREFIX+'game.sav',btoa(plainIni));
+var plainGst='[State]\nmove=0\npx=\npy=\nnum=\n';
+localStorage.setItem(UUID_PREFIX+'gstate.sav',btoa(plainGst));
+
+// .0. key: raw INI text with base64-encoded values
+var iniRaw='[GENERAL]'+crlf+'SF_VERSION="'+b64v('1')+'"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+b64v(restoreLevel)+'"'+crlf+'LAST="'+b64v(restoreLevel)+'"'+crlf+'LAST_ROOM="'+b64v('-99')+'"'+crlf;
+localStorage.setItem(DOT0_PREFIX+'game.sav',iniRaw);
+var gstRaw='[State]'+crlf+'move="'+b64v('0')+'"'+crlf+'px=""'+crlf+'py=""'+crlf+'num=""'+crlf;
+localStorage.setItem(DOT0_PREFIX+'gstate.sav',gstRaw);
+
 alert('Progress restored! Unlocked levels 1-'+restoreLevel+'. Game will now reload.');
 }catch(e){console.error('Restore failed:',e);alert('Restore failed: '+e.message);}
 restoreOpen=false;restoreConfirming=false;document.getElementById('restoreDlg').style.display='none';
