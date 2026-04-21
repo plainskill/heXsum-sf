@@ -1,6 +1,4 @@
-# Build artifacts
-*.html
-!index.html
+# Build artifacts (keep hexsum.html)
 
 # OS files
 .DS_Store
