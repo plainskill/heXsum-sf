@@ -24,7 +24,7 @@ div.gm4html5_div_class{margin:0;padding:0;width:100vw;height:100vh}
 <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
 <script>eruda.init();</script>
 <script>
-const GAME_PREFIX='heXsumPlayitnowatCoolmathGamescom.0.';
+const GAME_PREFIX='heXsumPlayitnowatCoolmathGamescom.49762787-b5c7-4ea8-9ffc-ee4b00255642.';
 let restoreOpen=false,restoreConfirming=false,restoreLevel=1;
 document.addEventListener('keydown',function(e){
 if(e.key==='r'||e.key==='R'){
@@ -43,13 +43,10 @@ else if(e.key==='Escape'){if(restoreConfirming){restoreConfirming=false;document
 });
 function doRestore(){
 try{
-var crlf='\r\n';
-function b64(s){return btoa(unescape(encodeURIComponent(String(s))));}
-var saveData='[GENERAL]'+crlf+'SF_VERSION="'+b64('1')+'"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+b64(restoreLevel)+'"'+crlf+'LAST="'+b64(restoreLevel)+'"'+crlf+'LAST_ROOM="'+b64('-99')+'"'+crlf;
-localStorage.setItem(GAME_PREFIX+'game.sav',saveData);
-var gstate='[State]'+crlf+'move="'+b64('0')+'"'+crlf+'px=""'+crlf+'py=""'+crlf+'num=""'+crlf;
-localStorage.setItem(GAME_PREFIX+'gstate.sav',gstate);
-console.log('Save data written:',GAME_PREFIX+'game.sav',JSON.stringify(saveData));
+var saveText='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+restoreLevel+'\nLAST='+restoreLevel+'\nLAST_ROOM=-99\n';
+localStorage.setItem(GAME_PREFIX+'game.sav',btoa(saveText));
+var gstateText='[State]\nmove=0\npx=\npy=\nnum=\n';
+localStorage.setItem(GAME_PREFIX+'gstate.sav',btoa(gstateText));
 alert('Progress restored! Unlocked levels 1-'+restoreLevel+'. Game will now reload.');
 }catch(e){console.error('Restore failed:',e);alert('Restore failed: '+e.message);}
 restoreOpen=false;restoreConfirming=false;document.getElementById('restoreDlg').style.display='none';
