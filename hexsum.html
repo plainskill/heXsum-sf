@@ -24,6 +24,36 @@ div.gm4html5_div_class{margin:0;padding:0;width:100vw;height:100vh}
 <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
 <script>eruda.init();</script>
 <script>
+// PRE-GAME: Write save data to localStorage before game loads
+(function(){
+var lvl=sessionStorage.getItem('hexsum_restore');
+if(!lvl) return;
+sessionStorage.removeItem('hexsum_restore');
+lvl=parseInt(lvl);
+var b64=function(s){return btoa(String(s));};
+var DOT0='heXsumPlayitnowatCoolmathGamescom.0.';
+var UUID='heXsumPlayitnowatCoolmathGamescom.49762787-b5c7-4ea8-9ffc-ee4b00255642.';
+var crlf='\r\n';
+
+// .0. key: raw INI with base64 values, CRLF endings (what game reads via _5N/_YL)
+// CRITICAL: SF_VERSION must be b64("0")="MA==" to match _ub._jf=0
+var iniRaw='[GENERAL]'+crlf+'SF_VERSION="'+b64('0')+'"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+b64(lvl)+'"'+crlf+'LAST="'+b64(lvl)+'"'+crlf+'LAST_ROOM="'+b64('-99')+'"'+crlf;
+localStorage.setItem(DOT0+'game.sav',iniRaw);
+var gstRaw='[State]'+crlf+'move="'+b64('0')+'"'+crlf+'px=""'+crlf+'py=""'+crlf+'num=""'+crlf;
+localStorage.setItem(DOT0+'gstate.sav',gstRaw);
+
+// UUID key: entire file base64-encoded, plain INI values, LF endings
+var plainIni='[GENERAL]\nSF_VERSION=0\n[LEVELS]\nCLEARED='+lvl+'\nLAST='+lvl+'\nLAST_ROOM=-99\n';
+localStorage.setItem(UUID+'game.sav',btoa(plainIni));
+var plainGst='[State]\nmove=0\npx=\npy=\nnum=\n';
+localStorage.setItem(UUID+'gstate.sav',btoa(plainGst));
+
+// Store level for post-init fallback
+sessionStorage.setItem('hexsum_restore_post',lvl);
+console.log('[Restore] Pre-game: wrote CLEARED='+lvl+' to localStorage');
+})();
+</script>
+<script>
 const UUID_PREFIX='heXsumPlayitnowatCoolmathGamescom.49762787-b5c7-4ea8-9ffc-ee4b00255642.';
 const DOT0_PREFIX='heXsumPlayitnowatCoolmathGamescom.0.';
 let restoreOpen=false,restoreConfirming=false,restoreLevel=1;
@@ -44,67 +74,45 @@ else if(e.key==='Escape'){if(restoreConfirming){restoreConfirming=false;document
 });
 function doRestore(){
 try{
-var b64=function(s){return btoa(String(s));};
-var b64v=function(s){return b64(s);};
-var crlf='\r\n';
-
-// UUID key: entire file base64-encoded, plain INI values (LF endings)
-var plainIni='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+restoreLevel+'\nLAST='+restoreLevel+'\nLAST_ROOM=-99\n';
-localStorage.setItem(UUID_PREFIX+'game.sav',btoa(plainIni));
-var plainGst='[State]\nmove=0\npx=\npy=\nnum=\n';
-localStorage.setItem(UUID_PREFIX+'gstate.sav',btoa(plainGst));
-
-// .0. key: raw INI text with base64-encoded values (CRLF endings)
-var iniRaw='[GENERAL]'+crlf+'SF_VERSION="'+b64v('1')+'"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+b64v(restoreLevel)+'"'+crlf+'LAST="'+b64v(restoreLevel)+'"'+crlf+'LAST_ROOM="'+b64v('-99')+'"'+crlf;
-localStorage.setItem(DOT0_PREFIX+'game.sav',iniRaw);
-var gstRaw='[State]'+crlf+'move="'+b64v('0')+'"'+crlf+'px=""'+crlf+'py=""'+crlf+'num=""'+crlf;
-localStorage.setItem(DOT0_PREFIX+'gstate.sav',gstRaw);
-
-// Store restore level so we can apply it after game loads
 sessionStorage.setItem('hexsum_restore',restoreLevel);
-
 alert('Progress restored! Unlocked levels 1-'+restoreLevel+'. Game will now reload.');
 }catch(e){console.error('Restore failed:',e);alert('Restore failed: '+e.message);}
 restoreOpen=false;restoreConfirming=false;document.getElementById('restoreDlg').style.display='none';
 location.reload();
 }
-
-// After game loads, apply restore by intercepting save reads
-(function(){
-var lvl=sessionStorage.getItem('hexsum_restore');
-if(!lvl) return;
-sessionStorage.removeItem('hexsum_restore');
-lvl=parseInt(lvl);
-
-// Monkey-patch _ee to return our values when the game reads CLEARED/LAST
-// _ee(section, key, defaultVal) returns a base64-encoded string
-var b64=function(s){return btoa(String(s));};
-var patched=false;
-var interval=setInterval(function(){
-if(typeof window._ee==='function'&&!patched){
-patched=true;
-var origEe=window._ee;
-window._ee=function(section,key,defaultVal){
-if(section==='LEVELS'){
-if(key==='CLEARED') return b64(lvl);
-if(key==='LAST') return b64(lvl);
-if(key==='LAST_ROOM') return b64('-99');
-}
-if(section==='GENERAL'&&key==='SF_VERSION') return b64('1');
-return origEe(section,key,defaultVal);
-};
-console.log('[Restore] Patched _ee, CLEARED='+lvl);
-// Restore _ee after a few seconds so normal game saves work
-setTimeout(function(){window._ee=origEe;console.log('[Restore] Restored original _ee');},5000);
-clearInterval(interval);
-}
-},50);
-})();
 function restoreConfirm(){doRestore();}
 function restoreCancel(){
 if(restoreConfirming){restoreConfirming=false;document.querySelector('#restoreDlg h2').textContent='Restore Progress';document.querySelector('#restoreDlg p').textContent='Unlock all levels up to:';document.querySelector('.yes').textContent='Restore';document.querySelector('.no').textContent='Cancel';}
 else{restoreOpen=false;document.getElementById('restoreDlg').style.display='none';}
 }
+// Post-init fallback: directly patch global._Df/_Ef after game loads
+(function(){
+var lvl=sessionStorage.getItem('hexsum_restore_post');
+if(!lvl) return;
+lvl=parseInt(lvl);
+var tries=0;
+var iv=setInterval(function(){
+tries++;
+if(typeof global!=='undefined'&&global._Df!==undefined){
+global._Df=lvl;
+global._Ef=lvl;
+global._2e=-99;
+console.log('[Restore] Post-init: set global._Df='+lvl+', _Ef='+lvl);
+// Also write to localStorage for persistence
+var b64=function(s){return btoa(String(s));};
+var DOT0='heXsumPlayitnowatCoolmathGamescom.0.';
+var crlf='\r\n';
+var iniRaw='[GENERAL]'+crlf+'SF_VERSION="'+b64('0')+'"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+b64(lvl)+'"'+crlf+'LAST="'+b64(lvl)+'"'+crlf+'LAST_ROOM="'+b64('-99')+'"'+crlf;
+localStorage.setItem(DOT0+'game.sav',iniRaw);
+sessionStorage.removeItem('hexsum_restore_post');
+clearInterval(iv);
+}else if(tries>100){
+console.log('[Restore] Post-init: timed out waiting for global._Df');
+sessionStorage.removeItem('hexsum_restore_post');
+clearInterval(iv);
+}
+},100);
+})();
 setTimeout(function(){
 var notified=localStorage.getItem('hexsum_notified');
 if(!notified){
