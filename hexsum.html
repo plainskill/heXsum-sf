@@ -9,13 +9,64 @@ body{background:#000;color:#ccc;margin:0;padding:0;overflow:hidden}
 canvas{image-rendering:optimizeSpeed;-webkit-interpolation-mode:nearest-neighbor;-ms-touch-action:none;margin:0;padding:0;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
 div.gm4html5_div_class{margin:0;padding:0;width:100vw;height:100vh}
 .no-select{-webkit-touch-callout:none;-webkit-user-select:none;-khtml-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+#restoreDlg{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.9);border:2px solid #fff;padding:20px;text-align:center;z-index:9999}
+#restoreDlg h2{margin:0 0 15px;color:#fff}
+#restoreDlg p{margin:10px 0;color:#ccc}
+#restoreDlg .level{font-size:24px;color:#fff;font-weight:bold}
+#restoreDlg .btns{margin-top:15px}
+#restoreDlg button{margin:0 10px;padding:8px 16px;cursor:pointer;font-size:14px}
+#restoreDlg .yes{background:#0f0;color:#000;border:none}
+#restoreDlg .no{background:#f00;color:#fff;border:none}
+#restoreDlg .hint{font-size:12px;color:#888;margin-top:10px}
 </style>
 </head>
 <body>
 <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
 <script>eruda.init();</script>
+<script>
+let restoreOpen=false,restoreConfirming=false,restoreLevel=1;
+document.addEventListener('keydown',function(e){
+if(e.key==='r'||e.key==='R'){
+if(!restoreOpen&&document.getElementById('gm4html5_div_id')){
+restoreOpen=true;restoreLevel=1;restoreConfirming=false;
+document.getElementById('restoreLevelNum').textContent=restoreLevel;
+document.getElementById('restoreDlg').style.display='block';
+}
+}
+if(restoreOpen){
+if(e.key==='ArrowLeft'){restoreLevel=Math.max(1,restoreLevel-1);document.getElementById('restoreLevelNum').textContent=restoreLevel;}
+else if(e.key==='ArrowRight'){restoreLevel=Math.min(28,restoreLevel+1);document.getElementById('restoreLevelNum').textContent=restoreLevel;}
+else if(e.key==='Enter'){if(restoreConfirming){doRestore();}else{restoreConfirming=true;document.querySelector('#restoreDlg h2').textContent='Confirm Restore';document.querySelector('#restoreDlg p').textContent='Unlock all levels 1-'+restoreLevel+'?';document.querySelector('.yes').textContent='Yes';document.querySelector('.no').textContent='No';}}
+else if(e.key==='Escape'){if(restoreConfirming){restoreConfirming=false;document.querySelector('#restoreDlg h2').textContent='Restore Progress';document.querySelector('#restoreDlg p').textContent='Unlock all levels up to:';document.querySelector('.yes').textContent='Restore';document.querySelector('.no').textContent='Cancel';}else{restoreOpen=false;document.getElementById('restoreDlg').style.display='none';}}
+}
+});
+function doRestore(){
+try{
+localStorage.setItem('game.sav','[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+restoreLevel+'\nLAST='+restoreLevel+'\nLAST_ROOM=-99\n');
+localStorage.setItem('gstate.sav','[State]\nmove=0\npx=\npy=\nnum=\n');
+alert('Progress restored! Unlocked levels 1-'+restoreLevel);
+}catch(e){console.error('Restore failed:',e);alert('Restore failed: '+e.message);}
+restoreOpen=false;restoreConfirming=false;document.getElementById('restoreDlg').style.display='none';
+location.reload();
+}
+function restoreConfirm(){doRestore();}
+function restoreCancel(){
+if(restoreConfirming){restoreConfirming=false;document.querySelector('#restoreDlg h2').textContent='Restore Progress';document.querySelector('#restoreDlg p').textContent='Unlock all levels up to:';document.querySelector('.yes').textContent='Restore';document.querySelector('.no').textContent='Cancel';}
+else{restoreOpen=false;document.getElementById('restoreDlg').style.display='none';}
+}
+</script>
 <div class="gm4html5_div_class" id="gm4html5_div_id">
 <canvas id="canvas" width="3840" height="3840"><p>Your browser doesn't support HTML5 canvas.</p></canvas>
+</div>
+<div id="restoreDlg">
+<h2>Restore Progress</h2>
+<p>Unlock all levels up to:</p>
+<p class="level">Level <span id="restoreLevelNum">1</span> / 28</p>
+<div class="btns">
+<button class="yes" onclick="restoreConfirm()">Restore</button>
+<button class="no" onclick="restoreCancel()">Cancel</button>
+</div>
+<p class="hint">Use LEFT/RIGHT arrows to change level, ENTER to confirm, ESC to cancel</p>
 </div>
 <script>
 /*! jQuery v3.6.3 | (c) OpenJS Foundation and other contributors | jquery.org/license */
