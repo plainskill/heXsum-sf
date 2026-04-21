@@ -17,9 +17,14 @@ A hexagon-based puzzle game extracted from Coolmath Games.
 
 ## Files
 
+**Root:**
 | File | Description |
 |------|-------------|
 | `hexsum.html` | **Single-file standalone build** - All assets embedded, ready to play offline |
+
+**src/** - Original game files:
+| File | Description |
+|------|-------------|
 | `heXsum.js` | Main game code (GameMaker Studio HTML5 export) |
 | `heXsum_texture_*.png` | Game sprite textures (9 files) |
 | `snd_*.mp3` | Sound effects and music (10 files) |
