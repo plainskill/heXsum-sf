@@ -69,39 +69,36 @@ restoreOpen=false;restoreConfirming=false;document.getElementById('restoreDlg').
 location.reload();
 }
 
-// After game loads, apply restore by patching the game's global state
+// After game loads, apply restore by intercepting save reads
 (function(){
-var interval=setInterval(function(){
-try{
-if(typeof global==='undefined'||typeof global._Df==='undefined') return;
-
 var lvl=sessionStorage.getItem('hexsum_restore');
-if(lvl){
+if(!lvl) return;
 sessionStorage.removeItem('hexsum_restore');
 lvl=parseInt(lvl);
 
-// Patch in-memory globals directly
-global._Df=lvl;
-global._Ef=lvl;
-global._2e=-99;
-
-// Also write back to localStorage so it persists
+// Monkey-patch _ee to return our values when the game reads CLEARED/LAST
+// _ee(section, key, defaultVal) returns a base64-encoded string
 var b64=function(s){return btoa(String(s));};
-var crlf='\r\n';
-var iniRaw='[GENERAL]'+crlf+'SF_VERSION="'+b64('1')+'"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+b64(lvl)+'"'+crlf+'LAST="'+b64(lvl)+'"'+crlf+'LAST_ROOM="'+b64('-99')+'"'+crlf;
-localStorage.setItem(DOT0_PREFIX+'game.sav',iniRaw);
-
-// Also write to UUID key
-var plainIni='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+lvl+'\nLAST='+lvl+'\nLAST_ROOM=-99\n';
-localStorage.setItem(UUID_PREFIX+'game.sav',btoa(plainIni));
-
-console.log('[Restore] Patched global._Df='+lvl+', global._Ef='+lvl);
+var patched=false;
+var interval=setInterval(function(){
+if(typeof window._ee==='function'&&!patched){
+patched=true;
+var origEe=window._ee;
+window._ee=function(section,key,defaultVal){
+if(section==='LEVELS'){
+if(key==='CLEARED') return b64(lvl);
+if(key==='LAST') return b64(lvl);
+if(key==='LAST_ROOM') return b64('-99');
 }
+if(section==='GENERAL'&&key==='SF_VERSION') return b64('1');
+return origEe(section,key,defaultVal);
+};
+console.log('[Restore] Patched _ee, CLEARED='+lvl);
+// Restore _ee after a few seconds so normal game saves work
+setTimeout(function(){window._ee=origEe;console.log('[Restore] Restored original _ee');},5000);
 clearInterval(interval);
-}catch(e){
-// Game not ready yet
 }
-},100);
+},50);
 })();
 function restoreConfirm(){doRestore();}
 function restoreCancel(){
