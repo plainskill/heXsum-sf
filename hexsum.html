@@ -24,6 +24,7 @@ div.gm4html5_div_class{margin:0;padding:0;width:100vw;height:100vh}
 <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
 <script>eruda.init();</script>
 <script>
+const GAME_PREFIX='heXsumPlayitnowatCoolmathGamescom.49762787-b5c7-4ea8-9ffc-ee4b00255642.';
 let restoreOpen=false,restoreConfirming=false,restoreLevel=1;
 document.addEventListener('keydown',function(e){
 if(e.key==='r'||e.key==='R'){
@@ -44,8 +45,8 @@ function doRestore(){
 try{
 var saveData='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+restoreLevel+'\nLAST='+restoreLevel+'\nLAST_ROOM=-99\n';
 var encoded=btoa(unescape(encodeURIComponent(saveData)));
-localStorage.setItem('game.sav',encoded);
-localStorage.setItem('gstate.sav',btoa(unescape(encodeURIComponent('[State]\nmove=0\npx=\npy=\nnum=\n'))));
+localStorage.setItem(GAME_PREFIX+'game.sav',encoded);
+localStorage.setItem(GAME_PREFIX+'gstate.sav',btoa(unescape(encodeURIComponent('[State]\nmove=0\npx=\npy=\nnum=\n'))));
 alert('Progress restored! Unlocked levels 1-'+restoreLevel);
 }catch(e){console.error('Restore failed:',e);alert('Restore failed: '+e.message);}
 restoreOpen=false;restoreConfirming=false;document.getElementById('restoreDlg').style.display='none';
@@ -56,6 +57,15 @@ function restoreCancel(){
 if(restoreConfirming){restoreConfirming=false;document.querySelector('#restoreDlg h2').textContent='Restore Progress';document.querySelector('#restoreDlg p').textContent='Unlock all levels up to:';document.querySelector('.yes').textContent='Restore';document.querySelector('.no').textContent='Cancel';}
 else{restoreOpen=false;document.getElementById('restoreDlg').style.display='none';}
 }
+setTimeout(function(){
+var notified=localStorage.getItem('hexsum_notified');
+if(!notified){
+var tip=document.createElement('div');
+tip.id='startupTip';
+tip.innerHTML='<div style="position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.9);border:2px solid #fff;padding:20px;text-align:center;z-index:9999;max-width:400px"><h3 style="margin:0 0 10px;color:#fff">heXsum - Restored Version</h3><p style="color:#ccc;margin:10px 0">Press <b style="color:#ff0">R</b> in the menu to restore your progress</p><p style="color:#888;font-size:12px;margin:10px 0">Unlocks all levels 1 through selected level</p><button onclick="this.parentElement.parentElement.remove();localStorage.setItem(\'hexsum_notified\',\'1\')" style="padding:8px 16px;cursor:pointer;background:#4a9eff;color:#fff;border:none;font-size:14px">Got it!</button></div>';
+document.body.appendChild(tip);
+}
+},1000);
 </script>
 <div class="gm4html5_div_class" id="gm4html5_div_id">
 <canvas id="canvas" width="3840" height="3840"><p>Your browser doesn't support HTML5 canvas.</p></canvas>
