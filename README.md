@@ -63,6 +63,14 @@ python3 -m http.server 8080
 - **Build**: Single-file HTML with all assets embedded as base64
 - **File Size**: ~6 MB (standalone build)
 
+## Debugging Save Data
+
+To dump localStorage save data in the browser console (Eruda):
+
+```js
+Object.keys(localStorage).filter(k=>k.includes('hexsum')||k.includes('heXsum')).forEach(k=>console.log(k,':',JSON.stringify(localStorage[k])))
+```
+
 ## License
 
 This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
