@@ -44,9 +44,10 @@ else if(e.key==='Escape'){if(restoreConfirming){restoreConfirming=false;document
 function doRestore(){
 try{
 var crlf='\r\n';
-var saveData='[GENERAL]'+crlf+'SF_VERSION="1"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+restoreLevel+'"'+crlf+'LAST="'+restoreLevel+'"'+crlf+'LAST_ROOM="-99"'+crlf;
+function b64(s){return btoa(unescape(encodeURIComponent(String(s))));}
+var saveData='[GENERAL]'+crlf+'SF_VERSION="'+b64('1')+'"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+b64(restoreLevel)+'"'+crlf+'LAST="'+b64(restoreLevel)+'"'+crlf+'LAST_ROOM="'+b64('-99')+'"'+crlf;
 localStorage.setItem(GAME_PREFIX+'game.sav',saveData);
-var gstate='[State]'+crlf+'move="0"'+crlf+'px=""'+crlf+'py=""'+crlf+'num=""'+crlf;
+var gstate='[State]'+crlf+'move="'+b64('0')+'"'+crlf+'px=""'+crlf+'py=""'+crlf+'num=""'+crlf;
 localStorage.setItem(GAME_PREFIX+'gstate.sav',gstate);
 console.log('Save data written:',GAME_PREFIX+'game.sav',JSON.stringify(saveData));
 alert('Progress restored! Unlocked levels 1-'+restoreLevel+'. Game will now reload.');
