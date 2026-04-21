@@ -43,11 +43,13 @@ else if(e.key==='Escape'){if(restoreConfirming){restoreConfirming=false;document
 });
 function doRestore(){
 try{
-var saveData='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+restoreLevel+'\nLAST='+restoreLevel+'\nLAST_ROOM=-99\n';
+var saveData='[GENERAL]\r\nSF_VERSION="1"\r\n[LEVELS]\r\nCLEARED="'+restoreLevel+'"\r\nLAST="'+restoreLevel+'"\r\nLAST_ROOM="-99"\r\n';
 var encoded=btoa(unescape(encodeURIComponent(saveData)));
 localStorage.setItem(GAME_PREFIX+'game.sav',encoded);
-localStorage.setItem(GAME_PREFIX+'gstate.sav',btoa(unescape(encodeURIComponent('[State]\nmove=0\npx=\npy=\nnum=\n'))));
-alert('Progress restored! Unlocked levels 1-'+restoreLevel);
+var gstate='[State]\r\nmove="0"\r\npx=""\r\npy=""\r\nnum=""\r\n';
+localStorage.setItem(GAME_PREFIX+'gstate.sav',btoa(unescape(encodeURIComponent(gstate))));
+console.log('Save data written:',GAME_PREFIX+'game.sav',encoded);
+alert('Progress restored! Unlocked levels 1-'+restoreLevel+'. Game will now reload.');
 }catch(e){console.error('Restore failed:',e);alert('Restore failed: '+e.message);}
 restoreOpen=false;restoreConfirming=false;document.getElementById('restoreDlg').style.display='none';
 location.reload();
