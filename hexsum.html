@@ -71,46 +71,37 @@ location.reload();
 
 // After game loads, apply restore by patching the game's global state
 (function(){
-var _origPL=window._PL||null;
-var applied=false;
 var interval=setInterval(function(){
 try{
-// Wait for game engine to be ready
-if(typeof _1K==='undefined'||typeof _Hb==='undefined') return;
-if(!_Hb._OD2) return;
+if(typeof global==='undefined'||typeof global._Df==='undefined') return;
 
-// Check if there's a pending restore
 var lvl=sessionStorage.getItem('hexsum_restore');
 if(lvl){
 sessionStorage.removeItem('hexsum_restore');
 lvl=parseInt(lvl);
 
-// Find the global scope - in GMS, globals are stored in the engine
-// We need to find where global._Df is stored and update it
-// The game reads CLEARED into global._Df during _s6
-// We can override it by opening the save, writing, and closing
+// Patch in-memory globals directly
+global._Df=lvl;
+global._Ef=lvl;
+global._2e=-99;
 
-// Approach: patch _PL to intercept game's writes and prevent overwrite
-var origSetItem=localStorage.setItem.bind(localStorage);
-var saveKey=_Hb._OD2+'game.sav';
-var uuidKey=UUID_PREFIX+'game.sav';
-
-// Re-write our saved data (in case game overwrote during init)
-var crlf='\r\n';
+// Also write back to localStorage so it persists
 var b64=function(s){return btoa(String(s));};
-var plainIni='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+lvl+'\nLAST='+lvl+'\nLAST_ROOM=-99\n';
-origSetItem(uuidKey,btoa(plainIni));
+var crlf='\r\n';
 var iniRaw='[GENERAL]'+crlf+'SF_VERSION="'+b64('1')+'"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+b64(lvl)+'"'+crlf+'LAST="'+b64(lvl)+'"'+crlf+'LAST_ROOM="'+b64('-99')+'"'+crlf;
-origSetItem(saveKey,iniRaw);
+localStorage.setItem(DOT0_PREFIX+'game.sav',iniRaw);
 
-console.log('[Restore] Re-applied save data after game init, CLEARED='+lvl);
+// Also write to UUID key
+var plainIni='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+lvl+'\nLAST='+lvl+'\nLAST_ROOM=-99\n';
+localStorage.setItem(UUID_PREFIX+'game.sav',btoa(plainIni));
+
+console.log('[Restore] Patched global._Df='+lvl+', global._Ef='+lvl);
 }
 clearInterval(interval);
 }catch(e){
-// Game not ready yet, keep trying
-if(applied) clearInterval(interval);
+// Game not ready yet
 }
-},200);
+},100);
 })();
 function restoreConfirm(){doRestore();}
 function restoreCancel(){
