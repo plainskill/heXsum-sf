@@ -60,9 +60,11 @@ python3 -m http.server 8080
 
 ## License
 
-This game was extracted for personal/educational use. All rights belong to the original creators at Coolmath Games.
+This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+See the [LICENSE](LICENSE) file for details.
 
-**Note**: This is a preservation extract. For the official game, visit [Coolmath Games](https://www.coolmathgames.com/).
+**Note**: This is a preservation extract of heXsum from Coolmath Games.
+For the official game, visit [Coolmath Games](https://www.coolmathgames.com/).
 
 ## Credits
 
