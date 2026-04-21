@@ -48,23 +48,70 @@ var b64=function(s){return btoa(String(s));};
 var b64v=function(s){return b64(s);};
 var crlf='\r\n';
 
-// UUID key: entire file base64-encoded, plain INI values
+// UUID key: entire file base64-encoded, plain INI values (LF endings)
 var plainIni='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+restoreLevel+'\nLAST='+restoreLevel+'\nLAST_ROOM=-99\n';
 localStorage.setItem(UUID_PREFIX+'game.sav',btoa(plainIni));
 var plainGst='[State]\nmove=0\npx=\npy=\nnum=\n';
 localStorage.setItem(UUID_PREFIX+'gstate.sav',btoa(plainGst));
 
-// .0. key: raw INI text with base64-encoded values
+// .0. key: raw INI text with base64-encoded values (CRLF endings)
 var iniRaw='[GENERAL]'+crlf+'SF_VERSION="'+b64v('1')+'"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+b64v(restoreLevel)+'"'+crlf+'LAST="'+b64v(restoreLevel)+'"'+crlf+'LAST_ROOM="'+b64v('-99')+'"'+crlf;
 localStorage.setItem(DOT0_PREFIX+'game.sav',iniRaw);
 var gstRaw='[State]'+crlf+'move="'+b64v('0')+'"'+crlf+'px=""'+crlf+'py=""'+crlf+'num=""'+crlf;
 localStorage.setItem(DOT0_PREFIX+'gstate.sav',gstRaw);
+
+// Store restore level so we can apply it after game loads
+sessionStorage.setItem('hexsum_restore',restoreLevel);
 
 alert('Progress restored! Unlocked levels 1-'+restoreLevel+'. Game will now reload.');
 }catch(e){console.error('Restore failed:',e);alert('Restore failed: '+e.message);}
 restoreOpen=false;restoreConfirming=false;document.getElementById('restoreDlg').style.display='none';
 location.reload();
 }
+
+// After game loads, apply restore by patching the game's global state
+(function(){
+var _origPL=window._PL||null;
+var applied=false;
+var interval=setInterval(function(){
+try{
+// Wait for game engine to be ready
+if(typeof _1K==='undefined'||typeof _Hb==='undefined') return;
+if(!_Hb._OD2) return;
+
+// Check if there's a pending restore
+var lvl=sessionStorage.getItem('hexsum_restore');
+if(lvl){
+sessionStorage.removeItem('hexsum_restore');
+lvl=parseInt(lvl);
+
+// Find the global scope - in GMS, globals are stored in the engine
+// We need to find where global._Df is stored and update it
+// The game reads CLEARED into global._Df during _s6
+// We can override it by opening the save, writing, and closing
+
+// Approach: patch _PL to intercept game's writes and prevent overwrite
+var origSetItem=localStorage.setItem.bind(localStorage);
+var saveKey=_Hb._OD2+'game.sav';
+var uuidKey=UUID_PREFIX+'game.sav';
+
+// Re-write our saved data (in case game overwrote during init)
+var crlf='\r\n';
+var b64=function(s){return btoa(String(s));};
+var plainIni='[GENERAL]\nSF_VERSION=1\n[LEVELS]\nCLEARED='+lvl+'\nLAST='+lvl+'\nLAST_ROOM=-99\n';
+origSetItem(uuidKey,btoa(plainIni));
+var iniRaw='[GENERAL]'+crlf+'SF_VERSION="'+b64('1')+'"'+crlf+'[LEVELS]'+crlf+'CLEARED="'+b64(lvl)+'"'+crlf+'LAST="'+b64(lvl)+'"'+crlf+'LAST_ROOM="'+b64('-99')+'"'+crlf;
+origSetItem(saveKey,iniRaw);
+
+console.log('[Restore] Re-applied save data after game init, CLEARED='+lvl);
+}
+clearInterval(interval);
+}catch(e){
+// Game not ready yet, keep trying
+if(applied) clearInterval(interval);
+}
+},200);
+})();
 function restoreConfirm(){doRestore();}
 function restoreCancel(){
 if(restoreConfirming){restoreConfirming=false;document.querySelector('#restoreDlg h2').textContent='Restore Progress';document.querySelector('#restoreDlg p').textContent='Unlock all levels up to:';document.querySelector('.yes').textContent='Restore';document.querySelector('.no').textContent='Cancel';}
